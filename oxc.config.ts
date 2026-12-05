@@ -105,6 +105,8 @@ export const linter = defineConfig({
 		'vitest/no-conditional-in-test': 'off',
 		'vitest/no-hooks': 'off',
 		'vitest/no-importing-vitest-globals': 'off',
+		'vitest/padding-around-all': 'off', // NOTE: Leave test spacing to Oxfmt.
+		'vitest/padding-around-expect-groups': 'off', // NOTE: Leave test spacing to Oxfmt.
 		'vitest/prefer-describe-function-title': 'off',
 		'vitest/prefer-expect-assertions': 'off',
 		'vitest/prefer-lowercase-title': 'off',

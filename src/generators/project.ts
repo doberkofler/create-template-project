@@ -95,8 +95,8 @@ type GeneratorState = {
 	githubError: string;
 	depsInstalled: boolean;
 	depsSkipped: boolean;
-	ciRun: boolean;
-	ciSkipped: boolean;
+	verifyRun: boolean;
+	verifySkipped: boolean;
 };
 
 type PlannedDiff = {
@@ -240,8 +240,8 @@ const buildSimpleUnifiedDiff = (filePath: string, before: string, after: string)
 	const diffLines = [`--- a/${filePath}`, `+++ b/${filePath}`, '@@'];
 	const max = Math.max(beforeLines.length, afterLines.length);
 	for (let i = 0; i < max; i += 1) {
-		const oldLine = i < beforeLines.length ? beforeLines[i] : undefined;
-		const newLine = i < afterLines.length ? afterLines[i] : undefined;
+		const oldLine = beforeLines.at(i);
+		const newLine = afterLines.at(i);
 		if (oldLine === newLine) {
 			diffLines.push(` ${oldLine ?? ''}`);
 			continue;
@@ -552,10 +552,15 @@ export const generateProject = async (opts: ProjectOptions): Promise<void> => {
 		}),
 	);
 
+	// Updates preserve client source files, and the classic adapter requires matching tRPC peer versions.
+	const preserveClassicTRPC = isUpdate && type === 'web-fullstack' && Object.hasOwn(finalPkg.dependencies, '@trpc/react-query');
+
 	// First pass: Resolve all dependencies and scripts from all templates
 	for (const [index, t] of templates.entries()) {
 		debug('Collecting dependencies and scripts from template: %s', t.name);
-		const templateDeps = {...t.dependencies};
+		const templateDeps = preserveClassicTRPC
+			? Object.fromEntries(Object.entries(t.dependencies).filter(([name]) => !name.startsWith('@trpc/')))
+			: {...t.dependencies};
 		const templateDevDeps = {...t.devDependencies};
 		resolveDeps(templateDeps);
 		resolveDeps(templateDevDeps);
@@ -1061,8 +1066,8 @@ export const generateProject = async (opts: ProjectOptions): Promise<void> => {
 		githubError: '',
 		depsInstalled: false,
 		depsSkipped: !opts.build,
-		ciRun: false,
-		ciSkipped: !opts.build || !finalPkg.scripts.ci,
+		verifyRun: false,
+		verifySkipped: !opts.build || !finalPkg.scripts.verify,
 	};
 
 	// Initialize Git
@@ -1112,8 +1117,8 @@ export const generateProject = async (opts: ProjectOptions): Promise<void> => {
 		}
 	}
 
-	if (opts.build && finalPkg.scripts.ci) {
-		debug('Running CI script');
+	if (opts.build && finalPkg.scripts.verify) {
+		debug('Running verify script');
 		const s = spinner();
 
 		if (finalPkg.scripts.format) {
@@ -1134,22 +1139,22 @@ export const generateProject = async (opts: ProjectOptions): Promise<void> => {
 			}
 		}
 
-		s.start(`Running CI script (lint, build, test) (${pm} run ci)...`);
+		s.start(`Running verification (${pm} run verify)...`);
 		try {
-			debug('Executing: %s run ci', pm);
-			await execa(pm, ['run', 'ci'], {
+			debug('Executing: %s run verify', pm);
+			await execa(pm, ['run', 'verify'], {
 				cwd: projectDir,
 				stdio,
 				preferLocal: true,
 			});
-			s.stop(`\x1b[1G\x1b[2K\x1b[32m◆\x1b[39m  CI script completed (${pm} run ci).`);
-			states.ciRun = true;
+			s.stop(`\x1b[1G\x1b[2K\x1b[32m◆\x1b[39m  Verification completed (${pm} run verify).`);
+			states.verifyRun = true;
 		} catch (error: unknown) {
-			debug('Failed to run CI script: %O', error);
-			s.stop('Failed to run CI script.');
+			debug('Failed to run verify script: %O', error);
+			s.stop('Failed to run verify script.');
 			const {message, detail} = toErrorDetail(error);
 			log.error(`${message}${detail}`);
-			throw new Error(`Failed to run CI script: ${message}${detail}`, {cause: error});
+			throw new Error(`Failed to run verify script: ${message}${detail}`, {cause: error});
 		}
 	}
 
@@ -1246,7 +1251,7 @@ generateGeneratedMd = async (
 					`- [ ] **Create and push GitHub repository manually:** Verify GitHub CLI auth with \`gh auth status\`, then run \`gh repo create ${opts.projectName} --public --source=. --remote=origin --push\`.`,
 				]
 			: []),
-		...(states.ciSkipped ? [`- [ ] **Run CI checks manually:** After dependencies are installed, run \`${pm} run ci\`.`] : []),
+		...(states.verifySkipped ? [`- [ ] **Run verification manually:** After dependencies are installed, run \`${pm} run verify\`.`] : []),
 	];
 
 	const md = [
@@ -1271,7 +1276,7 @@ generateGeneratedMd = async (
 		`- [${states.depsInstalled ? 'x' : ' '}] Install dependencies using \`${pm}\`${states.depsSkipped ? ' *(Skipped)*' : ''}`,
 		`- [${states.gitInitialized ? 'x' : ' '}] Initialize Git repository (main branch)`,
 		`- [${states.githubCreated ? 'x' : ' '}] Create and push GitHub repository${states.githubSkipped ? ' *(Skipped)*' : states.githubError ? ' *(Failed)*' : ''}`,
-		`- [${states.ciRun ? 'x' : ' '}] Run initial CI pipeline (lint, build, test)${states.ciSkipped ? ' *(Skipped)*' : ''}`,
+		`- [${states.verifyRun ? 'x' : ' '}] Run initial verification (lint, build, test)${states.verifySkipped ? ' *(Skipped)*' : ''}`,
 		'',
 		...(skippedStepInstructions.length > 0
 			? [
@@ -1332,7 +1337,7 @@ generateGeneratedMd = async (
 		'| `build` | Builds the project for production |',
 		'| `test` | Runs the unit test suite (Vitest) |',
 		'| `lint` | Lints and formats the codebase |',
-		'| `ci` | Runs lint, build, and test (used by CI/CD) |',
+		'| `verify` | Runs lint, build, and tests |',
 		'',
 		'---',
 		'',
@@ -1389,7 +1394,7 @@ generateGeneratedMd = async (
 		'This project uses Conventional Commits and automated changelogs. To create a new release:',
 		'1. **Run the release command:** `pnpm release`',
 		'',
-		'This single command will automatically run your CI suite, bump the version, generate a changelog, create a Git tag, push to GitHub, and create a GitHub release.',
+		'This single command will automatically run verification, bump the version, generate a changelog, create a Git tag, push to GitHub, and create a GitHub release.',
 		'',
 		'**Note:** NPM publishing is disabled by default. See `CONTRIBUTING.md` for details on how to enable it.',
 

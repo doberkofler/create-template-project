@@ -6,6 +6,7 @@ import {App} from './App.js';
 describe('App', () => {
 	it('should render in the browser', async () => {
 		await render(<App />);
+
 		await expect.element(page.getByRole('heading', {name: /Login/iu}).or(page.getByRole('heading', {name: /Dashboard/iu}))).toBeVisible();
 	});
 });

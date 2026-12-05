@@ -43,7 +43,7 @@ jobs:
         run: {{packageManager}} run format
 
       - name: Lint, build and test
-        run: {{packageManager}} run ci
+        run: {{packageManager}} run verify
 
       - name: Commit and push dependency updates
         run: |

@@ -56,7 +56,7 @@ jobs:
         run: pnpm run format
 
       - name: Lint, build and unit test
-        run: pnpm run ci
+        run: pnpm run verify
 
       # NOTE: The generated web templates run Playwright in their integration tests.
       # The Chromium revision must match the Playwright version pinned by the

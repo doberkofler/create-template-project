@@ -3,9 +3,10 @@
 /* eslint-disable eslint/no-void */
 /* eslint-disable typescript/no-deprecated */
 import {useState, type ReactNode, type FormEvent} from 'react';
+import {useMutation} from '@tanstack/react-query';
 import {Button, TextField, Dialog, DialogActions, DialogContent, DialogTitle, Typography, Alert, Box} from '@mui/material';
 import {useAuth} from '../contexts/AuthContext.js';
-import {trpc} from '../trpc.js';
+import {useTRPC} from '../trpc.js';
 import {useNavigate} from 'react-router-dom';
 
 export const Login = (): ReactNode => {
@@ -15,15 +16,18 @@ export const Login = (): ReactNode => {
 	const {login} = useAuth();
 	const navigate = useNavigate();
 
-	const loginMutation = trpc.auth.login.useMutation({
-		onSuccess: (data) => {
-			login(data.token, data.user);
-			void navigate('/dashboard');
-		},
-		onError: (err) => {
-			setError(err.message);
-		},
-	});
+	const trpc = useTRPC();
+	const loginMutation = useMutation(
+		trpc.auth.login.mutationOptions({
+			onSuccess: (data) => {
+				login(data.token, data.user);
+				void navigate('/dashboard');
+			},
+			onError: (err) => {
+				setError(err.message);
+			},
+		}),
+	);
 
 	const handleSubmit = (e: FormEvent<HTMLFormElement>): void => {
 		e.preventDefault();

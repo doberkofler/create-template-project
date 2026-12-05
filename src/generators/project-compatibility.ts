@@ -149,9 +149,11 @@ export const validateProjectCompatibility = async (directory: string, template: 
 		addCheck(`file:${filePath}`, `${filePath} exists`, exists);
 	}
 
-	for (const script of ['typecheck', 'lint', 'format:check', 'ci', 'test']) {
+	for (const script of ['typecheck', 'lint', 'format:check', 'test']) {
 		addCheck(`script:${script}`, `package.json has ${script} script`, pkg?.scripts?.[script] !== undefined);
 	}
+	const scripts = Object.keys(pkg?.scripts ?? {});
+	addCheck('script:verify', 'package.json has a verify script (legacy ci is accepted)', scripts.includes('verify') || scripts.includes('ci'));
 
 	for (const dependency of ['typescript', 'vitest', 'oxlint', 'oxfmt', 'husky', '@commitlint/cli']) {
 		addCheck(`dependency:${dependency}`, `${dependency} dependency is declared`, hasAnyDependency(pkg, dependency));

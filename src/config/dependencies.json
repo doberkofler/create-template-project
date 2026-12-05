@@ -1,23 +1,23 @@
 {
 	"dependencies": {
 		"vite": {
-			"version": "8.3.5",
+			"version": "8.4.1",
 			"description": "Native-ESM powered web dev build tool"
 		},
 		"@vitejs/plugin-react": {
-			"version": "6.1.2",
+			"version": "6.3.1",
 			"description": "The default Vite plugin for React projects."
 		},
 		"@vitest/browser": {
-			"version": "5.0.5",
+			"version": "5.1.2",
 			"description": "Run Vitest in the browser."
 		},
 		"@vitest/browser-playwright": {
-			"version": "5.0.5",
+			"version": "5.1.2",
 			"description": "Playwright provider for Vitest browser mode."
 		},
 		"playwright": {
-			"version": "1.64.1",
+			"version": "1.65.2",
 			"description": "Framework for Web-browser automation."
 		},
 		"debug": {
@@ -25,11 +25,11 @@
 			"description": "A tiny JavaScript debugging utility modelled after Node.js core debugging technique."
 		},
 		"@commitlint/cli": {
-			"version": "21.2.4",
+			"version": "21.3.0",
 			"description": "Lint commit messages to ensure they follow conventional commits."
 		},
 		"@commitlint/config-conventional": {
-			"version": "21.2.4",
+			"version": "21.3.0",
 			"description": "Shareable commitlint config enforcing conventional commits."
 		},
 		"@types/debug": {
@@ -37,11 +37,11 @@
 			"description": "TypeScript definitions for debug."
 		},
 		"@types/node": {
-			"version": "26.6.5",
+			"version": "26.6.11",
 			"description": "TypeScript definitions for Node.js."
 		},
 		"@vitest/coverage-v8": {
-			"version": "5.0.5",
+			"version": "5.1.2",
 			"description": "V8 coverage provider for Vitest."
 		},
 		"conventional-changelog": {
@@ -57,15 +57,15 @@
 			"description": "Modern native git hooks made easy."
 		},
 		"oxlint": {
-			"version": "1.89.0",
+			"version": "1.96.0",
 			"description": "A JavaScript linter written in Rust."
 		},
 		"oxlint-tsgolint": {
-			"version": "7.0.2004",
+			"version": "7.0.2009",
 			"description": "TypeScript-specific rules for oxlint."
 		},
 		"oxfmt": {
-			"version": "0.74.0",
+			"version": "0.81.0",
 			"description": "High performance JavaScript / TypeScript formatter."
 		},
 		"typescript": {
@@ -74,11 +74,11 @@
 			"fixed": true
 		},
 		"vitest": {
-			"version": "5.0.5",
+			"version": "5.1.2",
 			"description": "A Vite-native unit test framework."
 		},
 		"commander": {
-			"version": "15.0.0",
+			"version": "15.1.0",
 			"description": "The complete solution for node.js command-line interfaces."
 		},
 		"cli-progress": {
@@ -106,11 +106,11 @@
 			"description": "React package for working with the DOM."
 		},
 		"@mui/material": {
-			"version": "9.5.0",
+			"version": "9.6.0",
 			"description": "Material UI components."
 		},
 		"@mui/icons-material": {
-			"version": "9.5.0",
+			"version": "9.6.0",
 			"description": "Material Design icons distributed as SVG React components."
 		},
 		"@emotion/react": {
@@ -122,7 +122,7 @@
 			"description": "Styled components for Emotion."
 		},
 		"@types/react": {
-			"version": "19.3.0",
+			"version": "19.3.3",
 			"description": "TypeScript definitions for React."
 		},
 		"@types/react-dom": {
@@ -130,23 +130,23 @@
 			"description": "TypeScript definitions for React DOM."
 		},
 		"@playwright/test": {
-			"version": "1.64.1",
+			"version": "1.65.2",
 			"description": "End-to-end testing framework."
 		},
 		"@trpc/server": {
-			"version": "11.19.0",
+			"version": "11.36.3",
 			"description": "tRPC server library."
 		},
 		"@trpc/client": {
-			"version": "11.19.0",
+			"version": "11.36.3",
 			"description": "tRPC client library."
 		},
-		"@trpc/react-query": {
-			"version": "11.19.0",
-			"description": "tRPC integration for React Query."
+		"@trpc/tanstack-react-query": {
+			"version": "11.36.3",
+			"description": "tRPC integration for TanStack React Query."
 		},
 		"@tanstack/react-query": {
-			"version": "5.104.5",
+			"version": "5.108.4",
 			"description": "Powerful asynchronous state management for TS/JS."
 		},
 		"zod": {
@@ -154,11 +154,11 @@
 			"description": "TypeScript-first schema validation with static type inference."
 		},
 		"react-router-dom": {
-			"version": "7.18.4",
+			"version": "7.18.7",
 			"description": "Declarative routing for React web applications."
 		},
 		"release-it": {
-			"version": "21.1.1",
+			"version": "21.1.3",
 			"description": "Interactive release-tool for Git repositories."
 		},
 		"cors": {
@@ -170,7 +170,7 @@
 			"description": "TypeScript definitions for cors."
 		},
 		"eslint-plugin-regexp": {
-			"version": "3.3.1",
+			"version": "3.3.3",
 			"description": "ESLint plugin for finding regexp mistakes and style guide violations."
 		},
 		"vitest-browser-react": {
@@ -178,11 +178,11 @@
 			"description": "Native React testing utilities for Vitest browser mode."
 		},
 		"tsdown": {
-			"version": "0.23.1",
+			"version": "0.23.8",
 			"description": "Modern TypeScript library bundler powered by Rolldown."
 		},
 		"@tsdown/css": {
-			"version": "0.23.1",
+			"version": "0.23.8",
 			"description": "CSS support plugin for tsdown."
 		},
 		"typedoc": {
@@ -190,11 +190,11 @@
 			"description": "Documentation generator for TypeScript projects."
 		},
 		"stylelint": {
-			"version": "17.16.0",
+			"version": "18.2.0",
 			"description": "A mighty CSS linter that helps avoid errors and enforce conventions."
 		},
 		"stylelint-config-standard": {
-			"version": "40.0.0",
+			"version": "41.1.0",
 			"description": "Standard shareable config for stylelint."
 		}
 	}

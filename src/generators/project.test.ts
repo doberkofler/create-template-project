@@ -141,7 +141,8 @@ describe('generateProject', () => {
 		expect(pkg.devDependencies).toHaveProperty('conventional-changelog');
 		expect(pkg.devDependencies).toHaveProperty('conventional-changelog-angular');
 		expect(pkg.scripts['create-changelog']).toBe('conventional-changelog -p angular -i CHANGELOG.md -s -r 0');
-		expect(pkg.scripts.ci).toContain('npm run integration-test');
+		expect(pkg.scripts.verify).toContain('npm run integration-test');
+		expect(pkg.scripts.ci).toBeUndefined();
 		expect(pkg.scripts['integration-test']).toBe('node -e ""');
 
 		// Verify index.ts has hashbang
@@ -168,14 +169,18 @@ describe('generateProject', () => {
 		await expect(pathExists(path.join(projectPath, '.husky/commit-msg'))).resolves.toBe(true);
 
 		const preCommit = await fs.readFile(path.join(projectPath, '.husky/pre-commit'), 'utf8');
-		expect(preCommit).toContain('npm run ci');
+		expect(preCommit).toContain('npm run verify');
+		const releaseConfig = await fs.readFile(path.join(projectPath, '.release-it.json'), 'utf8');
+		expect(releaseConfig).toContain('"before:init": "npm run verify"');
+		const updateWorkflow = await fs.readFile(path.join(projectPath, '.github/workflows/update-dependencies.yml'), 'utf8');
+		expect(updateWorkflow).toContain('run: npm run verify');
 
 		expect(execa).toHaveBeenCalledWith('git', ['init', '--initial-branch=main'], expect.anything());
 		expect(execa).toHaveBeenCalledWith('git', ['add', '.'], expect.anything());
 		expect(execa).toHaveBeenCalledWith('git', ['commit', '-m', 'chore: initial scaffold'], expect.anything());
 		expect(execa).toHaveBeenCalledWith('gh', ['repo', 'create', projectName, '--public', '--source=.', '--remote=origin', '--push'], expect.anything());
 		expect(execa).toHaveBeenCalledWith('npm', ['install'], expect.anything());
-		expect(execa).toHaveBeenCalledWith('npm', ['run', 'ci'], expect.anything());
+		expect(execa).toHaveBeenCalledWith('npm', ['run', 'verify'], expect.anything());
 	});
 
 	it('should handle git init failure', async () => {
@@ -211,7 +216,7 @@ describe('generateProject', () => {
 		await expect(pathExists(projectPath)).resolves.toBe(true);
 		await expect(pathExists(path.join(projectPath, 'index.html'))).resolves.toBe(true);
 		const pkg = await readPackageJson(projectPath);
-		expect(pkg.scripts.ci).toContain('npm run integration-test');
+		expect(pkg.scripts.verify).toContain('npm run integration-test');
 		expect(pkg.scripts['integration-test']).toBe('playwright test');
 	});
 
@@ -243,9 +248,9 @@ describe('generateProject', () => {
 		expect(pkg.devDependencies).toHaveProperty('typedoc');
 		expect(pkg.devDependencies).toHaveProperty('stylelint');
 		expect(pkg.peerDependencies).toHaveProperty('react');
-		expect(pkg.scripts.ci).toContain('run build:lib');
-		expect(pkg.scripts.ci).toContain('run docs:api');
-		expect(pkg.scripts.ci).toContain('npm run integration-test');
+		expect(pkg.scripts.verify).toContain('run build:lib');
+		expect(pkg.scripts.verify).toContain('run docs:api');
+		expect(pkg.scripts.verify).toContain('npm run integration-test');
 		expect(pkg.scripts['integration-test']).toBe('playwright test');
 	});
 
@@ -263,7 +268,7 @@ describe('generateProject', () => {
 		await expect(pathExists(projectPath)).resolves.toBe(true);
 		await expect(pathExists(path.join(projectPath, 'src/index.tsx'))).resolves.toBe(true);
 		const pkg = await readPackageJson(projectPath);
-		expect(pkg.scripts.ci).toContain('npm run integration-test');
+		expect(pkg.scripts.verify).toContain('npm run integration-test');
 		expect(pkg.scripts['integration-test']).toBe('playwright test');
 		const webAppOxcConfig = await fs.readFile(path.join(projectPath, 'oxc.config.ts'), 'utf8');
 		expect(webAppOxcConfig).not.toContain('node: true');
@@ -286,14 +291,14 @@ describe('generateProject', () => {
 		// Verify package.json content
 		const pkg = await readPackageJson(projectPath);
 		expect(pkg.dependencies).toHaveProperty('@mui/icons-material');
-		expect(pkg.dependencies).toHaveProperty('@trpc/react-query');
-		expect(pkg.dependencies).not.toHaveProperty('@trpc/tanstack-react-query');
+		expect(pkg.dependencies).toHaveProperty('@trpc/tanstack-react-query');
+		expect(pkg.dependencies).not.toHaveProperty('@trpc/react-query');
 		expect(pkg.devDependencies).toHaveProperty('conventional-changelog');
 		expect(pkg.devDependencies).toHaveProperty('conventional-changelog-angular');
 		expect(pkg.workspaces).toContain('client');
 		expect(pkg.workspaces).toContain('server');
 		expect(pkg.scripts['create-changelog']).toBe('conventional-changelog -p angular -i CHANGELOG.md -s -r 0');
-		expect(pkg.scripts.ci).toContain('npm run integration-test');
+		expect(pkg.scripts.verify).toContain('npm run integration-test');
 		expect(pkg.scripts['integration-test']).toBe('playwright test');
 
 		const fullstackOxcConfig = await fs.readFile(path.join(projectPath, 'oxc.config.ts'), 'utf8');
@@ -361,7 +366,7 @@ describe('generateProject', () => {
 
 		// Verify Husky pre-commit uses pnpm
 		const preCommit = await fs.readFile(path.join(projectPath, '.husky/pre-commit'), 'utf8');
-		expect(preCommit).toContain('pnpm run ci');
+		expect(preCommit).toContain('pnpm run verify');
 
 		// Verify scripts are updated
 		expect(pkg.scripts.build).toBe('pnpm -r run build');
@@ -523,6 +528,27 @@ describe('generateProject', () => {
 		expect(pkg.version).toBe('1.0.0');
 	});
 
+	it('should preserve matching tRPC versions when updating a project that uses the classic client', async () => {
+		const projectName = 'test-classic-trpc';
+		const projectPath = path.join(tmpDir, projectName);
+		const dependencies = {
+			'@trpc/client': '11.19.0',
+			'@trpc/server': '11.19.0',
+			'@trpc/react-query': '11.19.0',
+		};
+		await fs.mkdir(projectPath, {recursive: true});
+		await fs.writeFile(
+			path.join(projectPath, 'package.json'),
+			JSON.stringify({name: projectName, dependencies, 'create-template-project': {template: 'web-fullstack'}}),
+		);
+
+		await generateProject(createProjectOptions({template: 'web-fullstack', projectName, directory: projectPath, update: true}));
+
+		const pkg = await readPackageJson(projectPath);
+		expect(pkg.dependencies).toMatchObject(dependencies);
+		expect(pkg.dependencies).not.toHaveProperty('@trpc/tanstack-react-query');
+	});
+
 	it('should preserve adopted web-widget package publish fields and newer dependency versions on update', async () => {
 		const projectName = 'test-adopted-widget-package';
 		const projectPath = path.join(tmpDir, projectName);
@@ -554,6 +580,7 @@ describe('generateProject', () => {
 			},
 			scripts: {
 				lint: 'oxlint',
+				ci: 'npm run lint',
 			},
 			devDependencies: {
 				stylelint: newerStylelintVersion,
@@ -585,6 +612,8 @@ describe('generateProject', () => {
 		expect(packageJson.devDependencies.tsdown).toBe(newerTsdownVersion);
 		expect(packageJson).toMatchObject({private: false});
 		expect(packageJson.scripts).toHaveProperty('start', 'vite preview --port 4173 --strictPort');
+		expect(packageJson.scripts.ci).toBe('npm run lint');
+		expect(packageJson.scripts.verify).toContain('npm run build:lib');
 		expect(packageJson.peerDependencies).toHaveProperty('react', '>=18.0.0');
 		expect(packageRaw.indexOf('"description"')).toBeLessThan(packageRaw.indexOf('"keywords"'));
 		expect(packageRaw.indexOf('"exports"')).toBeLessThan(packageRaw.indexOf('"scripts"'));
@@ -666,11 +695,11 @@ describe('generateProject', () => {
 		expect(p.log.error).toHaveBeenCalledWith(expect.stringContaining('Failed to merge'));
 	});
 
-	it('should handle ci script failure', async () => {
-		const projectName = 'test-ci-fail';
+	it('should handle verify script failure', async () => {
+		const projectName = 'test-verify-fail';
 		const projectPath = path.join(tmpDir, projectName);
 		setExecaMock((cmd: string, args: string[] = []) => {
-			if (cmd === 'npm' && args[1] === 'ci') {
+			if (cmd === 'npm' && args[1] === 'verify') {
 				throw new Error('fail');
 			}
 			return {stdout: '', stderr: ''};
@@ -682,7 +711,7 @@ describe('generateProject', () => {
 			update: false,
 			build: true,
 		});
-		await expect(generateProject(opts)).rejects.toThrow(/Failed to run CI script:?/u);
+		await expect(generateProject(opts)).rejects.toThrow(/Failed to run verify script:?/u);
 		expect(p.log.error).toHaveBeenCalledWith(expect.stringContaining('fail'));
 	});
 
@@ -855,7 +884,7 @@ describe('generateProject', () => {
 				devDependencies: {},
 				scripts: {
 					format: 'oxfmt --write .',
-					ci: 'npm run lint && npm run test',
+					verify: 'npm run lint && npm run test',
 				},
 				files: [],
 				templateDir: undefined,

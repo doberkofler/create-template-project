@@ -4,7 +4,7 @@ import path from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {validateProjectCompatibility} from './project-compatibility.js';
 
-const createProject = async (files: readonly string[], devDependencies: Record<string, string> = {}): Promise<string> => {
+const createProject = async (files: readonly string[], verificationScript: 'verify' | 'ci' = 'verify'): Promise<string> => {
 	const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'project-compatibility-'));
 	await fs.writeFile(
 		path.join(directory, 'package.json'),
@@ -16,7 +16,7 @@ const createProject = async (files: readonly string[], devDependencies: Record<s
 					typecheck: 'tsc --noEmit',
 					lint: 'oxlint',
 					'format:check': 'oxfmt --check',
-					ci: 'pnpm run typecheck',
+					[verificationScript]: 'pnpm run typecheck',
 					test: 'vitest run',
 				},
 				devDependencies: {
@@ -31,7 +31,6 @@ const createProject = async (files: readonly string[], devDependencies: Record<s
 					typescript: '1.0.0',
 					vite: '1.0.0',
 					vitest: '1.0.0',
-					...devDependencies,
 				},
 			},
 			null,
@@ -59,14 +58,16 @@ describe('project compatibility', () => {
 		const report = await validateProjectCompatibility(directory, 'cli');
 
 		expect(report.checks.find((check) => check.id === 'file:.github/workflows/ci.yml')?.passed).toBe(true);
+		expect(report.checks.find((check) => check.id === 'script:verify')?.passed).toBe(true);
 	});
 
-	it('accepts legacy node.js.yml workflow for adoption compatibility', async () => {
-		const directory = await createProject([...commonFiles, '.github/workflows/node.js.yml', 'src/index.ts', 'src/index.test.ts', 'vite.config.ts']);
+	it('accepts the legacy workflow and ci script for adoption', async () => {
+		const directory = await createProject([...commonFiles, '.github/workflows/node.js.yml', 'src/index.ts', 'src/index.test.ts', 'vite.config.ts'], 'ci');
 
 		const report = await validateProjectCompatibility(directory, 'cli');
 
 		expect(report.checks.find((check) => check.id === 'file:.github/workflows/ci.yml')?.passed).toBe(true);
+		expect(report.checks.find((check) => check.id === 'script:verify')?.passed).toBe(true);
 	});
 
 	it('accepts project-specific web-widget implementation and stylesheet filenames', async () => {

@@ -152,7 +152,7 @@ describe('file utils', () => {
           cache: "{{packageManager}}"
       - run: "{{installCommand}}"
       # [PLAYWRIGHT_SETUP]
-      - run: "{{packageManager}} run ci"
+      - run: "{{packageManager}} run verify"
 `;
 			const optsFullstack: ProjectOptions = {...opts, template: 'web-fullstack', packageManager: 'pnpm'};
 			const processed = processContent('.github/workflows/ci.yml', content, optsFullstack, []);
@@ -160,7 +160,7 @@ describe('file utils', () => {
 			expect(processed).toContain('cache: "pnpm"');
 			expect(processed).toContain('run: "pnpm install --frozen-lockfile"');
 			expect(processed).toContain('name: Install Playwright Browsers & Deps');
-			expect(processed).toContain('run: "pnpm run ci"');
+			expect(processed).toContain('run: "pnpm run verify"');
 		});
 
 		it('should handle GitHub Actions workflow generation for cli with npm from generic workflow template', () => {
@@ -175,7 +175,7 @@ describe('file utils', () => {
           cache: "{{packageManager}}"
       - run: "{{installCommand}}"
       # [PLAYWRIGHT_SETUP]
-      - run: "{{packageManager}} run ci"
+      - run: "{{packageManager}} run verify"
 `;
 			const optsCli: ProjectOptions = {...opts, template: 'cli', packageManager: 'npm'};
 			const processed = processContent('.github/workflows/ci.yml', content, optsCli, []);
@@ -185,7 +185,7 @@ describe('file utils', () => {
 			expect(processed).toContain('run: "npm ci"');
 			expect(processed).not.toContain('name: Install Playwright Browsers & Deps');
 			expect(processed).not.toContain('# [PLAYWRIGHT_SETUP]');
-			expect(processed).toContain('run: "npm run ci"');
+			expect(processed).toContain('run: "npm run verify"');
 		});
 
 		it('should handle GitHub Actions workflow generation for web-app with yarn', () => {
@@ -200,7 +200,7 @@ describe('file utils', () => {
           cache: "{{packageManager}}"
       - run: "{{installCommand}}"
       # [PLAYWRIGHT_SETUP]
-      - run: "{{packageManager}} run ci"
+      - run: "{{packageManager}} run verify"
 `;
 			const optsWebApp: ProjectOptions = {...opts, template: 'web-app', packageManager: 'yarn'};
 			const processed = processContent('.github/workflows/ci.yml', content, optsWebApp, []);
@@ -208,7 +208,7 @@ describe('file utils', () => {
 			expect(processed).toContain('cache: "yarn"');
 			expect(processed).toContain('run: "yarn install --frozen-lockfile"');
 			expect(processed).toContain('name: Install Playwright Browsers & Deps');
-			expect(processed).toContain('run: "yarn run ci"');
+			expect(processed).toContain('run: "yarn run verify"');
 		});
 
 		it('should handle GitHub Actions workflow generation for cli with npm (without pnpm setup block)', () => {
@@ -223,7 +223,7 @@ describe('file utils', () => {
           cache: "{{packageManager}}"
       - run: "{{installCommand}}"
       # [PLAYWRIGHT_SETUP]
-      - run: "{{packageManager}} run ci"
+      - run: "{{packageManager}} run verify"
 `;
 			const optsCli: ProjectOptions = {...opts, template: 'cli', packageManager: 'npm'};
 			const processed = processContent('.github/workflows/ci.yml', content, optsCli, []);
@@ -233,7 +233,7 @@ describe('file utils', () => {
 			expect(processed).toContain('run: "npm ci"');
 			expect(processed).not.toContain('name: Install Playwright Browsers & Deps');
 			expect(processed).not.toContain('# [PLAYWRIGHT_SETUP]');
-			expect(processed).toContain('run: "npm run ci"');
+			expect(processed).toContain('run: "npm run verify"');
 		});
 
 		it('should handle GitHub Actions workflow generation for cli with npm and strip Playwright block', () => {
@@ -248,7 +248,7 @@ describe('file utils', () => {
           cache: "{{packageManager}}"
       - run: "{{installCommand}}"
       # [PLAYWRIGHT_SETUP]
-      - run: "{{packageManager}} run ci"
+      - run: "{{packageManager}} run verify"
 `;
 			const optsCli: ProjectOptions = {...opts, template: 'cli', packageManager: 'npm'};
 			const processed = processContent('.github/workflows/ci.yml', content, optsCli, []);
@@ -258,7 +258,7 @@ describe('file utils', () => {
 			expect(processed).toContain('run: "npm ci"');
 			expect(processed).not.toContain('name: Install Playwright Browsers & Deps');
 			expect(processed).not.toContain('# [PLAYWRIGHT_SETUP]');
-			expect(processed).toContain('run: "npm run ci"');
+			expect(processed).toContain('run: "npm run verify"');
 		});
 	});
 

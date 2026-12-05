@@ -1,1 +1,1 @@
-{{packageManager}} run ci
+{{packageManager}} run verify

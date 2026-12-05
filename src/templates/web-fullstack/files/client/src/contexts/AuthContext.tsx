@@ -2,7 +2,8 @@
 /* eslint-disable react/only-export-components */
 /* eslint-disable react/jsx-no-constructed-context-values */
 import {createContext, useContext, useState, type ReactNode} from 'react';
-import {trpc} from '../trpc.js';
+import {useQuery} from '@tanstack/react-query';
+import {useTRPC} from '../trpc.js';
 
 type User = {
 	id: string;
@@ -24,10 +25,13 @@ export const AuthProvider = ({children}: {children: ReactNode}): ReactNode => {
 	const [token, setToken] = useState(localStorage.getItem('token'));
 	const [loggedInUser, setLoggedInUser] = useState<User | null>(null);
 
-	const {data: me, isLoading} = trpc.auth.me.useQuery(undefined, {
-		enabled: Boolean(token),
-		retry: false,
-	});
+	const trpc = useTRPC();
+	const {data: me, isLoading} = useQuery(
+		trpc.auth.me.queryOptions(undefined, {
+			enabled: Boolean(token),
+			retry: false,
+		}),
+	);
 	const user = me ?? loggedInUser;
 
 	const logout = (): void => {

@@ -32,7 +32,7 @@ When working in this repository, please:
 - **Build project:** `pnpm run build`
 - **Lint and type-check:** `pnpm run lint`
 - **Run all tests with coverage:** `pnpm run test`
-- **Run CI checks:** `pnpm run ci` (lint + build + test)
+- **Verify the project:** `pnpm run verify`
 - **Run integration tests:** `pnpm run test:integration` (builds and scaffolds all templates)
 
 ### Running Specific Tests
@@ -94,7 +94,7 @@ GITHUB_TOKEN=$(gh auth token) pnpm release -- patch   # or minor / major
 ```
 
 This will automatically:
-1. Run the CI suite (`pnpm run ci`).
+1. Run `pnpm run verify`.
 2. Bump the version in `package.json`.
 3. Update the `CHANGELOG.md`.
 4. Commit, tag, and push the changes.

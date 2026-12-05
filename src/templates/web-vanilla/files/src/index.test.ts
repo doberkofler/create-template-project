@@ -9,6 +9,7 @@ describe('lib', () => {
 
 	it('createHeading renders in the browser', async () => {
 		document.body.append(createHeading('Browser Test'));
+
 		await expect.element(page.getByRole('heading', {name: 'Browser Test'})).toBeVisible();
 	});
 });

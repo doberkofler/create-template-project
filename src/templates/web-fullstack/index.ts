@@ -23,7 +23,7 @@ export const getWebFullstackTemplate = (opts: ProjectOptions): TemplateDefinitio
 		express: 'express',
 		'@trpc/server': '@trpc/server',
 		'@trpc/client': '@trpc/client',
-		'@trpc/react-query': '@trpc/react-query',
+		'@trpc/tanstack-react-query': '@trpc/tanstack-react-query',
 		'@tanstack/react-query': '@tanstack/react-query',
 		'react-router-dom': 'react-router-dom',
 		cors: 'cors',

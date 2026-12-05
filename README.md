@@ -116,7 +116,7 @@ After adoption, `update` can safely run against the project. `doctor` is read-on
 - `-p, --package-manager <pm>`: Package manager (`npm`, `pnpm`, `yarn`) (defaults to `pnpm`)
 - `--create-github-repository`: Create GitHub repository and push initial commit (requires `gh` CLI authenticated)
 - `--path <path>`: Output directory (mandatory)
-- `--build`: Run the CI script (lint, build, test) after scaffolding
+- `--build`: Run the `verify` script after scaffolding
 - `--no-progress`: Do not show progress indicators
 
 #### Command Options (update):
@@ -129,7 +129,7 @@ After adoption, `update` can safely run against the project. `doctor` is read-on
 - `-p, --package-manager <pm>`: Package manager (`npm`, `pnpm`, `yarn`) (defaults to `pnpm`)
 - `--create-github-repository`: Create GitHub repository and push initial commit (requires `gh` CLI authenticated)
 - `-d, --directory <path>`: Output directory (defaults to `.`)
-- `--build`: Run the CI script (lint, build, test) after updating
+- `--build`: Run the `verify` script after updating
 - `--dev`: Run the dev server after updating
 - `--open`: Open the browser after updating
 - `--no-progress`: Do not show progress indicators

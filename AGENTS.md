@@ -14,7 +14,7 @@ An ultra-modular, type-safe Node.js CLI tool used to scaffold new project templa
 - **Build project:** `pnpm run build` (uses `vite` and copies templates)
 - **Lint code:** `pnpm run lint` (runs `tsc`, `oxlint` with the shared enhanced config from `oxc.config.ts`/`oxlint.config.ts`, and `oxfmt`)
 - **Run all tests:** `pnpm run test` (uses `vitest` with coverage)
-- **Run CI suite:** `pnpm run ci` (lint + build + test)
+- **Verify the project:** `pnpm run verify` (typecheck + lint + format check + build + test)
 - **Run integration tests:** `pnpm run integration-test` (builds and scaffolds all templates)
 - **Check dependencies:** `pnpm run dependencies-check` (verifies template dependencies)
 
@@ -98,7 +98,7 @@ Every generated project MUST include:
 Generated projects (and this repository) ship `.github/workflows/update-dependencies.yml`. It is triggered manually (`gh workflow run update-dependencies.yml`) and:
 
 1. Updates dependencies to the newest versions satisfying the configured minimum release age.
-2. Runs the full CI suite and stops immediately on failure (nothing is committed).
+2. Runs `pnpm run verify` and stops immediately on failure (nothing is committed).
 3. Commits and pushes updates when there are changes.
 4. Runs `release-it` for a patch release and publishes via npm trusted publishing (OIDC).
 
@@ -114,7 +114,7 @@ Minimum release age is enforced per package manager and is emitted by the genera
 
 No task involving code changes is considered complete until the agent provides the following "Evidence of Done" in its final response:
 
-1. **CI Verification:** The agent MUST run `pnpm run ci` and include the full terminal output (showing `Found 0 warnings and 0 errors` and `Tests passed`).
+1. **Project verification:** The agent MUST run `pnpm run verify` and include the full terminal output (showing `Found 0 warnings and 0 errors` and `Tests passed`).
 2. **Integration Verification:** The agent MUST run `pnpm run integration-test` and confirm successful scaffolding of all templates.
 
 **Failure to provide these logs means the task is INCOMPLETE.** The user is encouraged to reject any response that lacks this section.
@@ -122,13 +122,12 @@ No task involving code changes is considered complete until the agent provides t
 ## Git Workflow
 
 - **Conventional Commits:** Adhere to the specification (e.g., `feat:`, `fix:`, `chore:`, `test:`).
-- **Hooks:** Husky runs `pnpm run ci` on pre-commit. Do not bypass hooks.
+- **Hooks:** Husky runs `pnpm run verify` on pre-commit. Do not bypass hooks.
 - **Branches:** Use descriptive branch names like `feat/new-template` or `fix/cli-args`.
 
 ## AI Agent Interaction Rules
 
 - **Proactiveness:** When adding a new template, also add a corresponding test case in `src/generators/project.test.ts`.
-- **Verification:** Always run `pnpm run ci` (which includes linting, building, and testing) after completing any code change to ensure the project remains stable and compliant with all standards.
 - **Documentation:** Update this `AGENTS.md` if significant architectural changes are made.
 - **AI/Agent Interaction:** Always use the `--no-progress` flag when running the CLI in agent/automated environments to ensure clean output without interactive progress indicators.
 - **Templates:** When modifying a template, ensure that the `base.ts` template remains the source of truth for common files. Note that `*.md` files are treated as seed files and are never modified during an `update`.

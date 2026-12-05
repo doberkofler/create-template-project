@@ -16,6 +16,7 @@ describe('DemoWidget React wrapper', () => {
 		});
 
 		const instance = firstRef.current;
+
 		expect(instance).not.toBeNull();
 		expect(host.querySelector('.widget__title')?.textContent).toBe('Initial title');
 		expect(host.querySelector('.widget__message')?.textContent).toBe('Initial message');

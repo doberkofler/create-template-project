@@ -61,7 +61,7 @@ const createCompatibleProject = async (directory: string, name: string): Promise
 				typecheck: 'tsc --noEmit',
 				lint: 'oxlint',
 				'format:check': 'oxfmt --check',
-				ci: 'pnpm run typecheck && pnpm run test',
+				verify: 'pnpm run typecheck && pnpm run test',
 				test: 'vitest run',
 			},
 			devDependencies: {

@@ -13,6 +13,7 @@ describe('DemoWidget', () => {
 		});
 
 		expect(host.querySelector('.widget__title')?.textContent).toBe('Test Widget');
+
 		await widget.increment();
 
 		expect(host.querySelector('.widget__message')?.textContent).toBe('Clicked 1 time.');

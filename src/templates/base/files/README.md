@@ -19,7 +19,7 @@ This project is built using **Vite 8** for high-performance development and bund
 - `pnpm run test`: Runs the unit test suite (browser-based for web targets using **Vitest** and **Playwright**).
 - `pnpm run integration-test`: Runs integration tests using **Playwright**.
 - `pnpm run lint`: Lints and formats the codebase using **oxlint** and **oxfmt**.
-- `pnpm run ci`: Full CI pipeline (lint, build, test).
+- `{{packageManager}} run verify`: Typecheck, lint, format check, build, and tests.
 
 ## Getting Started
 

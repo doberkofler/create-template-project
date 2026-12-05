@@ -322,7 +322,7 @@ Templates:
 		.option('-p, --package-manager <pm>', 'Package manager (npm, pnpm, yarn)', 'pnpm')
 		.option('--create-github-repository', 'Create GitHub repository and push initial commit')
 		.requiredOption('--path <path>', 'Output directory')
-		.option('--build', 'Run the CI script (lint, build, test) after scaffolding', false)
+		.option('--build', 'Run the verify script after scaffolding', false)
 		.option('--no-progress', 'Do not show progress indicators')
 		.action(async (opts: CreateCommandOptions) => {
 			debug('Executing "create" command with options: %O', opts);
@@ -374,7 +374,7 @@ Restrictions & Behavior:
 		.option('-p, --package-manager <pm>', 'Package manager (npm, pnpm, yarn)', 'pnpm')
 		.option('--create-github-repository', 'Create GitHub repository and push initial commit')
 		.option('-d, --directory <path>', 'Output directory', '.')
-		.option('--build', 'Run the CI script (lint, build, test) after updating', false)
+		.option('--build', 'Run the verify script after updating', false)
 		.option('--dev', 'Run the dev server after scaffolding', false)
 		.option('--open', 'Open the browser after scaffolding', false)
 		.option('--no-progress', 'Do not show progress indicators')
@@ -621,7 +621,7 @@ Restrictions & Behavior:
 			}
 
 			const build = await p.confirm({
-				message: 'Should we run the CI script (lint, build, test)?',
+				message: 'Should we run the verify script?',
 				initialValue: true,
 			});
 

@@ -11,4 +11,6 @@ test('can login', async ({page}) => {
 	await page.fill('input[type="password"]', 'password');
 	await page.click('button[type="submit"]');
 	await expect(page).toHaveURL('/dashboard');
+	await page.reload();
+	await expect(page.getByRole('heading', {name: 'Welcome, Demo User!'})).toBeVisible();
 });

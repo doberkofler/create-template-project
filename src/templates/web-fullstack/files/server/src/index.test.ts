@@ -18,6 +18,7 @@ describe('auth router', () => {
 
 	it('should throw UNAUTHORIZED for invalid credentials', async () => {
 		const caller = createCaller({user: null});
+
 		await expect(
 			caller.auth.login({
 				email: 'wrong@example.com',

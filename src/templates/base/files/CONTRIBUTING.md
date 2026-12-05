@@ -31,7 +31,7 @@ The workflow:
 
 1. Installs dependencies with the lockfile frozen.
 2. Updates dependencies to the newest versions that satisfy the configured **minimum release age** (see below).
-3. Runs formatting and the full CI suite; it **stops immediately** if anything fails.
+3. Runs formatting and `{{packageManager}} run verify`; it **stops immediately** if anything fails.
 4. Commits and pushes the updates (`chore: update dependencies`) when there are changes.
 5. Runs `release-it` for a **patch** release and publishes to npm using **trusted publishing** (OIDC) — no tokens.
 
