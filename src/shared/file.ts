@@ -155,7 +155,7 @@ export const mergePackageJson = (target: MergeablePackageJson, source: Mergeable
 export const isSeedFile = (filePath: string): boolean => {
 	const seedDirs = ['src/', 'client/src/', 'server/src/', 'backend/src/', 'frontend/src/'];
 	const seedFiles = ['index.html', 'App.tsx', 'main.tsx', 'index.tsx', 'LICENSE'];
-	return seedDirs.some((dir) => filePath.startsWith(dir)) || seedFiles.some((file) => filePath === file) || filePath.toLowerCase().endsWith('.md');
+	return seedDirs.some((dir) => filePath.startsWith(dir)) || seedFiles.includes(filePath) || filePath.toLowerCase().endsWith('.md');
 };
 
 export const mergeFile = async (
