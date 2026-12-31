@@ -1,3 +1,5 @@
+# [1.14.0](https://github.com/doberkofler/create-template-project/compare/v1.13.2...v1.14.0) (2026-12-31)
+
 ## [1.13.2](https://github.com/doberkofler/create-template-project/compare/v1.13.1...v1.13.2) (2026-10-22)
 
 ### Bug Fixes
