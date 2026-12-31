@@ -1,0 +1,4 @@
+{
+	"description": "Template files are project fixtures, not maintained dependencies.",
+	"exclude": ["src/templates"]
+}
